@@ -53,22 +53,26 @@ export function ShareMenu({ films }: { films: ShareFilm[] }) {
     },
   ];
 
-  const item = "flex w-full items-center rounded-md px-3 py-2 text-left text-sm hover:bg-background";
+  const item = "flex w-full items-center rounded-lg px-3 py-2.5 text-left text-sm hover:bg-surface-2 sm:py-2";
 
   return (
     <>
       <button
         popoverTarget="share-menu"
-        className="rounded-md border border-border px-3 py-1.5 text-sm hover:bg-surface"
+        className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border px-3.5 py-1.5 text-sm transition-colors hover:bg-surface"
       >
+        <svg viewBox="0 0 24 24" aria-hidden className="size-4" fill="none" stroke="currentColor" strokeWidth={2}>
+          <path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
         Share
       </button>
 
       <div
         id="share-menu"
         popover="auto"
-        className="m-auto w-[min(22rem,calc(100vw-2rem))] rounded-xl border border-border bg-surface p-3 text-foreground shadow-2xl backdrop:bg-black/50"
+        className="mx-0 mb-0 mt-auto max-h-[85dvh] w-full max-w-none overflow-y-auto rounded-t-2xl border border-border bg-surface p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] text-foreground shadow-2xl backdrop:bg-black/50 backdrop:backdrop-blur-sm sm:m-auto sm:w-88 sm:rounded-2xl sm:pb-3"
       >
+        <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-border sm:hidden" />
         <div className="mb-2 flex items-center justify-between px-3 pt-1">
           <h2 className="font-semibold">Share list</h2>
           <button popoverTarget="share-menu" popoverTargetAction="hide" className="text-muted" aria-label="Close">

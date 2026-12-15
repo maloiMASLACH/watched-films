@@ -12,7 +12,7 @@ export function FilmEditor({ film }: { film: WatchedFilm }) {
   );
 
   return (
-    <form action={action} className="space-y-5 rounded-xl border border-border bg-surface p-5">
+    <form action={action} className="space-y-5 rounded-2xl border border-border bg-surface p-4 sm:p-5">
       <div className="space-y-1">
         <span className="text-sm text-muted">My rating</span>
         <RatingInput name="rating" defaultValue={film.rating} />
@@ -24,7 +24,7 @@ export function FilmEditor({ film }: { film: WatchedFilm }) {
           type="date"
           name="watched_at"
           defaultValue={film.watched_at}
-          className="block rounded-md border border-border bg-background px-3 py-2 outline-none focus:border-accent"
+          className="block rounded-lg border border-border bg-background px-3 py-2 text-base outline-none focus:border-accent sm:text-sm"
         />
       </label>
 
@@ -35,14 +35,14 @@ export function FilmEditor({ film }: { film: WatchedFilm }) {
           defaultValue={film.description ?? ""}
           rows={6}
           placeholder="What did you think?"
-          className="w-full rounded-md border border-border bg-background px-3 py-2 outline-none focus:border-accent"
+          className="w-full rounded-lg border border-border bg-background px-3 py-2 text-base outline-none focus:border-accent sm:text-sm"
         />
       </label>
 
       <div className="flex items-center gap-3">
         <button
           disabled={pending}
-          className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-foreground disabled:opacity-50"
+          className="flex-1 rounded-full bg-accent px-6 py-2.5 text-sm font-medium text-accent-foreground disabled:opacity-50 sm:flex-none"
         >
           {pending ? "Saving…" : "Save"}
         </button>

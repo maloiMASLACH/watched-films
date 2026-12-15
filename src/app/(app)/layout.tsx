@@ -1,26 +1,24 @@
-import Link from "next/link";
+import { Logo } from "@/components/logo";
+import { HeaderNav, TabBar } from "@/components/nav-links";
 import { TmdbAttribution } from "@/components/tmdb-attribution";
 
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <>
-      <header className="sticky top-0 z-10 border-b border-border bg-background/90 backdrop-blur">
+      <header className="sticky top-0 z-20 border-b border-border bg-background/80 pt-[env(safe-area-inset-top)] backdrop-blur-lg">
         <nav className="mx-auto flex max-w-6xl items-center gap-6 px-4 py-3">
-          <Link href="/" className="text-lg font-semibold tracking-tight">
-            🎬 Films
-          </Link>
-          <Link href="/" className="text-sm text-muted hover:text-foreground">
-            My films
-          </Link>
-          <Link href="/search" className="text-sm text-muted hover:text-foreground">
-            Add film
-          </Link>
+          <Logo />
+          <HeaderNav />
         </nav>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">{children}</main>
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:py-8">{children}</main>
 
-      <TmdbAttribution />
+      {/* Bottom padding keeps the footer clear of the mobile tab bar. */}
+      <div className="pb-[calc(4rem+env(safe-area-inset-bottom))] sm:pb-0">
+        <TmdbAttribution />
+      </div>
+      <TabBar />
     </>
   );
 }

@@ -1,6 +1,8 @@
+import { Suspense } from "react";
 import { Logo } from "@/components/logo";
 import { HeaderNav, TabBar } from "@/components/nav-links";
 import { TmdbAttribution } from "@/components/tmdb-attribution";
+import { UserMenu } from "@/components/user-menu";
 
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
@@ -9,6 +11,9 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
         <nav className="mx-auto flex max-w-6xl items-center gap-6 px-4 py-3">
           <Logo />
           <HeaderNav />
+          <Suspense fallback={<div className="ml-auto size-8 rounded-full bg-surface" />}>
+            <UserMenu />
+          </Suspense>
         </nav>
       </header>
 

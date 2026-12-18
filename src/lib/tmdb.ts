@@ -41,13 +41,13 @@ async function tmdb<T>(path: string, params: Record<string, string> = {}) {
   return (await res.json()) as T;
 }
 
-export async function searchMovies(query: string, page = 1) {
+export async function searchMovies(query: string, page = 1, year?: number) {
   "use cache";
   cacheLife("days");
 
   const data = await tmdb<{ results: TmdbMovie[]; total_pages: number; total_results: number }>(
     "/search/movie",
-    { query, page: String(page), include_adult: "false" },
+    { query, page: String(page), include_adult: "false", ...(year && { year: String(year) }) },
   );
   return data;
 }

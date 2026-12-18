@@ -1,29 +1,30 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { FilmGrid, FilmStats, GridSkeleton, SortTabs } from "@/components/film-grid";
 import { Logo } from "@/components/logo";
 import { ShareMenu } from "@/components/share-menu";
 import { TmdbAttribution } from "@/components/tmdb-attribution";
-import { getSharedFilms, parseSort } from "@/lib/films";
+import { getPublicFilms, getPublicProfile, parseSort } from "@/lib/films";
 
 export const metadata: Metadata = {
-  title: "Films I've watched",
-  description: "My watched films and ratings",
-  openGraph: { title: "Films I've watched", description: "My watched films and ratings" },
+  title: "Watched films",
+  description: "Watched films and ratings",
+  openGraph: { title: "Watched films", description: "Watched films and ratings" },
 };
 
-// Public, read-only view of the list: ratings only, no notes, no editing.
-export default function SharePage({ searchParams }: PageProps<"/share">) {
+// Public, read-only view of one user's list: ratings only, no notes, no editing.
+export default function SharePage({ params, searchParams }: PageProps<"/share/[userId]">) {
   return (
     <>
       <header className="border-b border-border pt-[env(safe-area-inset-top)]">
         <div className="mx-auto flex max-w-6xl items-center px-4 py-3">
-          <Logo href="/share" />
+          <Logo />
         </div>
       </header>
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:py-8">
         <Suspense fallback={<GridSkeleton />}>
-          <SharedList searchParams={searchParams} />
+          <SharedList params={params} searchParams={searchParams} />
         </Suspense>
       </main>
       <div className="pb-[env(safe-area-inset-bottom)]">
@@ -33,22 +34,29 @@ export default function SharePage({ searchParams }: PageProps<"/share">) {
   );
 }
 
-async function SharedList({ searchParams }: Pick<PageProps<"/share">, "searchParams">) {
+async function SharedList({ params, searchParams }: PageProps<"/share/[userId]">) {
+  const { userId } = await params;
   const sort = parseSort((await searchParams).sort);
-  const films = await getSharedFilms(sort);
+  const [profile, films] = await Promise.all([getPublicProfile(userId), getPublicFilms(userId, sort)]);
+  if (!profile) notFound();
+
+  const sharePath = `/share/${userId}`;
+  const firstName = profile.name?.split(" ")[0];
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Films I&apos;ve watched</h1>
-        <ShareMenu films={films} />
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+          {firstName ? `${firstName}'s films` : "Watched films"}
+        </h1>
+        <ShareMenu films={films} sharePath={sharePath} />
       </div>
       {films.length === 0 ? (
         <p className="py-24 text-center text-muted">Nothing here yet.</p>
       ) : (
         <>
           <FilmStats films={films} />
-          <SortTabs basePath="/share" current={sort} />
+          <SortTabs basePath={sharePath} current={sort} />
           <FilmGrid films={films} />
         </>
       )}

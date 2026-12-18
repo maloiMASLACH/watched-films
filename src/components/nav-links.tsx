@@ -7,6 +7,7 @@ import { Suspense } from "react";
 const LINKS = [
   { href: "/", label: "My films", icon: GridIcon, match: (p: string) => p === "/" || p.startsWith("/films") },
   { href: "/search", label: "Add film", icon: PlusIcon, match: (p: string) => p.startsWith("/search") },
+  { href: "/import", label: "Import", icon: ImportIcon, match: (p: string) => p.startsWith("/import") },
 ];
 
 // The pathname is request data on dynamic routes, so the links first render
@@ -47,7 +48,7 @@ export const HeaderNav = withPathname(function HeaderNavView({ pathname }) {
 export const TabBar = withPathname(function TabBarView({ pathname }) {
   return (
     <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg sm:hidden">
-      <div className="grid grid-cols-2">
+      <div className="grid grid-cols-3">
         {LINKS.map(({ href, label, icon: Icon, match }) => (
           <Link
             key={href}
@@ -81,6 +82,14 @@ function PlusIcon() {
     <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth={1.8}>
       <circle cx="12" cy="12" r="8.5" />
       <path d="M12 8v8M8 12h8" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function ImportIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth={1.8}>
+      <path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M4.5 15.5v2a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }

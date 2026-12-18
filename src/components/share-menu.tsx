@@ -22,16 +22,16 @@ function asMarkdown(films: ShareFilm[]) {
   return [`## ${TITLE}`, "", ...lines].join("\n");
 }
 
-export function ShareMenu({ films }: { films: ShareFilm[] }) {
+export function ShareMenu({ films, sharePath }: { films: ShareFilm[]; sharePath: string }) {
   const [url, setUrl] = useState("");
   const [canNativeShare, setCanNativeShare] = useState(false);
   const [copied, setCopied] = useState<string | null>(null);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- browser-only values
-    setUrl(`${window.location.origin}/share`);
+    setUrl(`${window.location.origin}${sharePath}`);
     setCanNativeShare(typeof navigator.share === "function");
-  }, []);
+  }, [sharePath]);
 
   async function copy(label: string, text: string) {
     await navigator.clipboard.writeText(text);
@@ -89,7 +89,7 @@ export function ShareMenu({ films }: { films: ShareFilm[] }) {
               Share via device…
             </button>
           )}
-          <a href="/share" target="_blank" className={item}>
+          <a href={sharePath} target="_blank" className={item}>
             Open public page ↗
           </a>
         </Section>
@@ -114,10 +114,10 @@ export function ShareMenu({ films }: { films: ShareFilm[] }) {
         </Section>
 
         <Section title="Download">
-          <a href="/share/films.csv" download className={item}>
+          <a href={`${sharePath}/films.csv`} download className={item}>
             CSV <span className="ml-auto text-xs text-muted">Letterboxd import</span>
           </a>
-          <a href="/share/films.json" download className={item}>
+          <a href={`${sharePath}/films.json`} download className={item}>
             JSON
           </a>
         </Section>

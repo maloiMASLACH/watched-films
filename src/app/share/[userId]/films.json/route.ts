@@ -1,8 +1,9 @@
-import { getSharedFilms } from "@/lib/films";
+import { getPublicFilms } from "@/lib/films";
 import { posterUrl } from "@/lib/tmdb";
 
-export async function GET() {
-  const films = await getSharedFilms("recent");
+export async function GET(_request: Request, { params }: RouteContext<"/share/[userId]/films.json">) {
+  const { userId } = await params;
+  const films = await getPublicFilms(userId, "recent");
   const body = films.map((f) => ({
     title: f.title,
     year: f.year,

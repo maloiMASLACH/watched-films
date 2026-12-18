@@ -1,8 +1,10 @@
 import "server-only";
-import { supabase } from "@/lib/supabase";
+import { supabaseAdmin } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
 
 export type WatchedFilm = {
   id: string;
+  user_id: string;
   tmdb_id: number;
   title: string;
   year: number | null;
@@ -35,28 +37,34 @@ export function parseSort(value: unknown): FilmSort {
   return SORTS.find((s) => s.value === value)?.value ?? "recent";
 }
 
-function listQuery(columns: string, sort: FilmSort) {
-  const { column, ascending } = SORTS.find((s) => s.value === sort)!;
-  return supabase
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function isUserId(value: string) {
+  return UUID.test(value);
+}
+
+function sortBy(sort: FilmSort) {
+  return SORTS.find((s) => s.value === sort)!;
+}
+
+// ── Signed-in user's own list (RLS limits these to their rows) ──────────────
+
+export async function getMyFilms(sort: FilmSort = "recent") {
+  const supabase = await createClient();
+  const { column, ascending } = sortBy(sort);
+  const { data, error } = await supabase
     .from("watched_films")
-    .select(columns)
+    .select(SHARED_COLUMNS)
     .order(column, { ascending, nullsFirst: false })
-    .order("created_at", { ascending: false });
-}
-
-export async function getWatchedFilms(sort: FilmSort = "recent") {
-  const { data, error } = await listQuery("*", sort).returns<WatchedFilm[]>();
-  if (error) throw error;
-  return data;
-}
-
-export async function getSharedFilms(sort: FilmSort = "recent") {
-  const { data, error } = await listQuery(SHARED_COLUMNS, sort).returns<SharedFilm[]>();
+    .order("created_at", { ascending: false })
+    .returns<SharedFilm[]>();
   if (error) throw error;
   return data;
 }
 
 export async function getWatchedFilm(id: string) {
+  if (!isUserId(id)) return null;
+  const supabase = await createClient();
   const { data, error } = await supabase
     .from("watched_films")
     .select("*")
@@ -69,10 +77,36 @@ export async function getWatchedFilm(id: string) {
 // Maps TMDB id → watched film id, so search results can link to films already added.
 export async function getWatchedTmdbIds(tmdbIds: number[]) {
   if (tmdbIds.length === 0) return new Map<number, string>();
+  const supabase = await createClient();
   const { data, error } = await supabase
     .from("watched_films")
     .select("id, tmdb_id")
     .in("tmdb_id", tmdbIds);
   if (error) throw error;
   return new Map(data.map((row) => [row.tmdb_id as number, row.id as string]));
+}
+
+// ── Public share pages (anyone with the link, no notes) ─────────────────────
+
+export async function getPublicFilms(userId: string, sort: FilmSort = "recent") {
+  if (!isUserId(userId)) return [];
+  const { column, ascending } = sortBy(sort);
+  const { data, error } = await supabaseAdmin
+    .from("watched_films")
+    .select(SHARED_COLUMNS)
+    .eq("user_id", userId)
+    .order(column, { ascending, nullsFirst: false })
+    .order("created_at", { ascending: false })
+    .returns<SharedFilm[]>();
+  if (error) throw error;
+  return data;
+}
+
+export async function getPublicProfile(userId: string) {
+  if (!isUserId(userId)) return null;
+  const { data, error } = await supabaseAdmin.auth.admin.getUserById(userId);
+  if (error || !data.user) return null;
+  const meta = data.user.user_metadata ?? {};
+  // Only the display name is shown publicly, never the email.
+  return { name: (meta.full_name ?? meta.name ?? null) as string | null };
 }
